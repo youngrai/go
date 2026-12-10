@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KNOWVA — Sistem Informasi Akademik</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Pustaka Kamera QR Scanner & Generator Nyata -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+  <!-- Monochrome Ambient Light Orbs untuk Ruang Kerja Utama -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-orb orb-left"></div>
+    <div class="ambient-orb orb-center"></div>
+    <div class="ambient-orb orb-right"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- =========================================================
+       15. AUTHENTICATION SCREEN (REFERENSI DESAIN EDLINK)
+       ========================================================= -->
+  <section id="authScreen" class="edlink-auth-screen">
+    <div class="edlink-card">
+      <!-- 1. Logo di bagian atas & tengah -->
+      <div class="edlink-logo-wrap">
+        <div class="edlink-brand-mark" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="#16A34A"/>
+            <path d="M11 10V26M11 18L22 10M15 15.2L24 26" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="edlink-brand-name">KNOWVA</span>
+      </div>
+
+      <!-- MODE LOGIN -->
+      <div id="edlinkLoginPane">
+        <!-- 2. Judul dan deskripsi login -->
+        <h1 class="edlink-title">Masuk ke KNOWVA</h1>
+        <p class="edlink-subtitle">
+          Masuk menggunakan akun perguruan tinggi atau email akademik Anda untuk mengakses perkuliahan dan presensi.
+        </p>
+
+        <!-- 3. Tombol akun perguruan tinggi -->
+        <button type="button" id="btnCampusSso" class="edlink-social-btn campus-sso-btn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          <span>Masuk dengan Akun Perguruan Tinggi</span>
+        </button>
+
+        <!-- 4. Tombol Google -->
+        <button type="button" id="btnGoogleOAuth" class="edlink-social-btn google-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.2 7.24 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.89 0 10.42s.37 2.97 1.01 4.25l4.01-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.5-3.5C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.85l4.01 3.14c.98-2.95 3.73-5.24 6.98-5.24Z"/>
+          </svg>
+          <span>Masuk dengan Google</span>
+        </button>
+
+        <!-- 5. Pemisah login email -->
+        <div class="edlink-divider">
+          <span>atau masuk dengan Email</span>
+        </div>
+
+        <!-- 6. Input email dan kata sandi -->
+        <form id="loginForm" class="edlink-form" autocomplete="on">
+          <div class="edlink-field">
+            <label for="loginEmail">Email</label>
+            <input type="email" id="loginEmail" placeholder="Masukkan email mahasiswa atau dosen" required />
+          </div>
+
+          <div class="edlink-field">
+            <label for="loginPassword">Kata Sandi</label>
+            <div class="edlink-pass-wrap">
+              <input type="password" id="loginPassword" placeholder="Masukkan kata sandi" required />
+              <button type="button" class="edlink-eye-btn" data-target="loginPassword" aria-label="Tampilkan atau sembunyikan kata sandi">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 7. Lupa kata sandi & Akses cepat akun -->
+          <div class="edlink-forgot-row">
+            <button type="button" id="fillDemoBtn" class="edlink-text-link muted">Isi Akun Student</button>
+            <button type="button" id="forgotPasswordBtn" class="edlink-text-link green">Lupa Kata Sandi?</button>
+          </div>
+
+          <div id="loginError" class="edlink-feedback hidden"></div>
+
+          <!-- 8. Tombol Masuk hijau -->
+          <button type="submit" class="edlink-green-btn">Masuk</button>
+        </form>
+
+        <!-- 9. Tautan Daftar -->
+        <p class="edlink-switch-prompt">
+          Belum punya akun? <button type="button" id="showRegisterPaneBtn" class="edlink-text-link green bold">Daftar</button>
+        </p>
+
+        <!-- Akses Cepat Akun Tersimpan (Untuk Mahasiswa / Dosen) -->
+        <div id="savedAccountsBlock" class="edlink-saved-box">
+          <span class="edlink-saved-label">Akun Tersimpan di Perangkat</span>
+          <div id="savedAccountsList" class="edlink-saved-list"></div>
+        </div>
+      </div>
+
+      <!-- MODE REGISTRASI AKUN BARU -->
+      <div id="edlinkRegisterPane" class="hidden">
+        <h1 class="edlink-title">Daftar Akun KNOWVA</h1>
+        <p class="edlink-subtitle">Buat akun baru sebagai Mahasiswa atau Dosen untuk terhubung ke sistem akademik.</p>
+
+        <form id="registerForm" class="edlink-form" autocomplete="off">
+          <div class="edlink-field">
+            <label for="regRole">Peran Pengguna</label>
+            <select id="regRole">
+              <option value="mahasiswa" selected>Mahasiswa</option>
+              <option value="dosen">Dosen / Administrator</option>
+            </select>
+          </div>
+
+          <div class="edlink-field">
+            <label for="regName">Nama Lengkap & Gelar</label>
+            <input type="text" id="regName" placeholder="Contoh: Raisal Istiqbar" required />
+          </div>
+
+          <div class="edlink-grid-2">
+            <div class="edlink-field">
+              <label for="regNim" id="regIdLabel">NIM</label>
+              <input type="text" id="regNim" placeholder="260705018" required />
+            </div>
+            <div class="edlink-field">
+              <label for="regSemester">Semester Aktif</label>
+              <select id="regSemester">
+                <option value="Semester 1">Semester 1</option>
+                <option value="Semester 2" selected>Semester 2</option>
+                <option value="Semester 3">Semester 3</option>
+                <option value="Semester 4">Semester 4</option>
+                <option value="Semester 5">Semester 5</option>
+                <option value="Semester 6">Semester 6</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="edlink-field">
+            <label for="regProdi">Program Studi</label>
+            <input type="text" id="regProdi" value="Teknologi Informasi" required />
+          </div>
+
+          <div class="edlink-field">
+            <label for="regEmail">Email Institusi</label>
+            <input type="email" id="regEmail" placeholder="nama@student.knowva.ac.id" required />
+          </div>
+
+          <div class="edlink-field">
+            <label for="regPassword">Kata Sandi</label>
+            <div class="edlink-pass-wrap">
+              <input type="password" id="regPassword" placeholder="Minimal 6 karakter" minlength="4" required />
+              <button type="button" class="edlink-eye-btn" data-target="regPassword" aria-label="Tampilkan sandi">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="registerError" class="edlink-feedback hidden"></div>
+
+          <button type="submit" class="edlink-green-btn">Daftar Sekarang</button>
+        </form>
+
+        <p class="edlink-switch-prompt">
+          Sudah punya akun? <button type="button" id="showLoginPaneBtn" class="edlink-text-link green bold">Masuk di sini</button>
+        </p>
+      </div>
+
+      <!-- 10. Informasi Syarat & Ketentuan dan Kebijakan Privasi -->
+      <footer class="edlink-footer">
+        Dengan masuk atau mendaftar, Anda menyetujui
+        <a href="#syarat" id="linkTerms">Syarat &amp; Ketentuan</a> serta
+        <a href="#privasi" id="linkPrivacy">Kebijakan Privasi</a> KNOWVA Academic Platform.
+      </footer>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN APPLICATION SHELL (POST-LOGIN)
+       ========================================================= -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- TOP FLOATING HEADER -->
+    <header class="top-glass-header">
+      <div class="header-inner glass-panel">
+        <div class="header-profile-wrapper">
+          <button type="button" id="headerProfileTrigger" class="header-profile-btn" aria-expanded="false" aria-haspopup="true">
+            <div class="header-avatar-ring">
+              <img id="headerAvatarImg" src="" alt="Foto Profil" />
+            </div>
+            <div class="header-user-meta">
+              <div class="header-user-name-row">
+                <span id="headerUserName">Raisal Istiqbar</span>
+                <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+              <span id="headerUserSub" class="header-user-sub">Mahasiswa - Teknologi Informasi</span>
+            </div>
+          </button>
+
+          <div id="profileQuickDropdown" class="glass-dropdown hidden">
+            <div class="dropdown-user-card">
+              <strong id="dropUserName">Raisal Istiqbar</strong>
+              <span id="dropUserEmail">youngrai@student.knowva.ac.id</span>
+              <span id="dropUserNim" class="mono-badge">NIM 260705018</span>
+            </div>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item" data-action="edit-profile">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>Edit Profil</span>
+            </button>
+            <button type="button" class="dropdown-item" data-nav-feature="qr">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/></svg>
+              <span>Presensi QR Code</span>
+            </button>
+            <button type="button" class="dropdown-item" data-nav-feature="ktm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span>Cetak Kartu Mahasiswa (KTM)</span>
+            </button>
+            <button type="button" class="dropdown-item" data-nav-tab="akun">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 6.5-4 8-4s6.5 0 8 4"/></svg>
+              <span>Pusat Akun &amp; Pengaturan</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item danger-item" id="quickLogoutBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Keluar / Ganti Akun</span>
+            </button>
+          </div>
+        </div>
+
+        <nav class="desktop-pill-nav" aria-label="Navigasi Utama Desktop">
+          <button type="button" class="desk-nav-item active" data-tab="beranda">Beranda</button>
+          <button type="button" class="desk-nav-item" data-tab="jelajah">Jelajah</button>
+          <button type="button" class="desk-nav-item" data-tab="kelas">Ruang Kelas</button>
+          <button type="button" class="desk-nav-item" data-tab="kalender">Kalender</button>
+          <button type="button" class="desk-nav-item" data-tab="obrolan">Obrolan</button>
+          <button type="button" class="desk-nav-item" data-tab="akun">Akun</button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" id="btnHeaderHelp" class="header-icon-btn" title="Bantuan" aria-label="Bantuan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 3.5a2.5 2.5 0 0 0-2.45 2.01.75.75 0 0 0 1.47.3A1 1 0 1 1 12 11a.75.75 0 0 0-.75.75v1a.75.75 0 0 0 1.5 0v-.42A2.5 2.5 0 0 0 12 7.5zm0 7a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8z"/>
+            </svg>
+          </button>
+          <button type="button" id="btnHeaderRank" class="header-icon-btn" title="Prestasi Akademik" aria-label="Prestasi Akademik">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l1.15 2.33 2.57.37-1.86 1.81.44 2.56L12 7.86 9.7 9.07l.44-2.56-1.86-1.81 2.57-.37L12 2zM9.5 11h5a1 1 0 0 1 1 1v8h-7v-8a1 1 0 0 1 1-1zm-6 3h4v6h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zm13 1h4a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-4v-5z"/>
+            </svg>
+          </button>
+          <button type="button" id="btnHeaderNotif" class="header-icon-btn" title="Notifikasi" aria-label="Notifikasi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2a7 7 0 0 0-7 7v4.29l-1.71 1.7A1 1 0 0 0 4 16.7h16a1 1 0 0 0 .71-1.71L19 13.29V9a7 7 0 0 0-7-7zm-2.5 16a2.5 2.5 0 0 0 5 0h-5z"/>
+            </svg>
+            <span id="notifUnreadDot" class="notif-dot"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT VIEWPORT -->
+    <main class="workspace-main">
+      <!-- =====================================================
+           VIEW 1: BERANDA
+           ===================================================== -->
+      <section id="view-beranda" class="view-section active">
+        <div class="overview-grid">
+          <article class="glass-panel metric-card">
+            <div class="metric-top">
+              <span class="metric-label">IPK Mahasiswa</span>
+              <span class="mono-pill">+0.08</span>
+            </div>
+            <div class="metric-value" id="statIpk">3.92</div>
+            <div class="metric-foot">Skala 4.00 · Sangat Memuaskan</div>
+          </article>
+
+          <article class="glass-panel metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Total SKS</span>
+              <span class="mono-pill" id="statSksPct">29%</span>
+            </div>
+            <div class="metric-value"><span id="statSks">42</span><small>/144</small></div>
+            <div class="glass-progress-track">
+              <div class="glass-progress-fill" id="statSksBar" style="width: 29%"></div>
+            </div>
+          </article>
+
+          <article class="glass-panel metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Kehadiran</span>
+              <span class="mono-pill" id="statAttendancePctBadge">Aktif</span>
+            </div>
+            <div class="metric-value" id="statAttendance">87.5%</div>
+            <div class="metric-foot" id="statAttendanceSub">Tersinkronisasi dengan Presensi QR</div>
+          </article>
+
+          <article class="glass-panel metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Semester Aktif</span>
+              <button type="button" class="mini-action-link" data-nav-feature="qr">Scan QR</button>
+            </div>
+            <div class="metric-value metric-value-sm" id="statSemester">Semester 2</div>
+            <div class="metric-foot" id="statSemesterPeriod">TA 2026/2027 · Maks 16 Pertemuan</div>
+          </article>
+        </div>
+
+        <div class="quick-services-strip glass-panel">
+          <button type="button" class="quick-chip" data-nav-feature="qr">
+            <span class="chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm-4 3h3"/></svg>
+            </span>
+            <span>Presensi QR</span>
+          </button>
+          <button type="button" class="quick-chip" data-nav-feature="ktm">
+            <span class="chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>
+            </span>
+            <span>Cetak KTM</span>
+          </button>
+          <button type="button" class="quick-chip" data-tab="kelas">
+            <span class="chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="7.5 6.5 19.5 6.5 16.5 17.5 4.5 17.5"/></svg>
+            </span>
+            <span>Ruang Kelas</span>
+          </button>
+          <button type="button" class="quick-chip" data-tab="kalender">
+            <span class="chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+            <span>Kalender 16 Sesi</span>
+          </button>
+          <button type="button" class="quick-chip" data-nav-feature="krs">
+            <span class="chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span>KRS</span>
+          </button>
+          <button type="button" class="quick-chip" data-nav-feature="khs">
+            <span class="chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            <span>KHS &amp; Nilai</span>
+          </button>
+        </div>
+
+        <div class="dashboard-columns">
+          <div class="dash-col-main">
+            <section class="glass-panel section-card">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">Jadwal Perkuliahan Aktif</h2>
+                  <p class="section-subtitle">Data langsung dari database mata kuliah &amp; dosen pengampu</p>
+                </div>
+                <button type="button" class="glass-pill-btn btn-sm" data-tab="kalender">Kalender Akademik</button>
+              </div>
+              <div id="todayScheduleList" class="schedule-stack"></div>
+            </section>
+
+            <section class="glass-panel section-card">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">Progress Akademik &amp; Grafik IPS</h2>
+                  <p class="section-subtitle">Perkembangan indeks prestasi tiap semester</p>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="gradeChartCanvas" height="190"></canvas>
+              </div>
+            </section>
+          </div>
+
+          <div class="dash-col-side">
+            <section class="glass-panel section-card">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">Aktivitas Mendatang</h2>
+                  <p class="section-subtitle">Deadline, konsultasi, ujian &amp; informasi kampus</p>
+                </div>
+              </div>
+              <div class="filter-pills-row" id="upcomingFilters">
+                <button type="button" class="filter-pill active" data-up-filter="all">Semua</button>
+                <button type="button" class="filter-pill" data-up-filter="deadline">Deadline</button>
+                <button type="button" class="filter-pill" data-up-filter="konsultasi">Konsultasi</button>
+                <button type="button" class="filter-pill" data-up-filter="ujian">Ujian</button>
+              </div>
+              <div id="upcomingActivitiesList" class="upcoming-stack"></div>
+            </section>
+
+            <section class="glass-panel section-card">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">Riwayat Presensi &amp; Aktivitas</h2>
+                  <p class="section-subtitle">Catatan transaksi database terbaru</p>
+                </div>
+              </div>
+              <div id="activityHistoryList" class="history-list"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 2: JELAJAH (14 LAYANAN TERMASUK QR KAMERA & KTM PDF)
+           ===================================================== -->
+      <section id="view-jelajah" class="view-section">
+        <div id="academicHubDirectory">
+          <div class="glass-panel section-card">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Layanan &amp; Modul Akademik</h2>
+                <p class="section-subtitle">Presensi QR Kamera, Cetak KTM PDF, KRS, KHS, dan Layanan Kampus</p>
+              </div>
+              <div class="glass-input-wrap search-compact">
+                <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="academicSearchInput" placeholder="Cari Presensi QR, KTM, KRS..." />
+              </div>
+            </div>
+            <div id="academicModulesGrid" class="modules-grid"></div>
+          </div>
+        </div>
+
+        <div id="academicFeatureView" class="hidden">
+          <div class="subpage-topbar">
+            <button type="button" id="backToAcademicHub" class="glass-pill-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>Kembali ke Layanan Akademik</span>
+            </button>
+            <div class="subpage-switcher-wrap">
+              <select id="subpageQuickSelect" class="glass-select"></select>
+            </div>
+          </div>
+          <div id="academicFeatureContent"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 3: RUANG KELAS (KONSISTEN DENGAN REFERENSI EDLINK)
+           ===================================================== -->
+      <section id="view-kelas" class="view-section">
+        <div class="kelas-edlink-container">
+          <!-- Header dengan judul Kelas + ikon pencarian + ikon bantuan -->
+          <div class="kelas-edlink-header">
+            <h1 class="kelas-edlink-title">Kelas</h1>
+            <div class="kelas-header-icons">
+              <button type="button" id="toggleKelasSearchBtn" class="kelas-icon-action" title="Cari Mata Kuliah atau Dosen" aria-label="Cari Kelas">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7.5"/>
+                  <line x1="20.5" y1="20.5" x2="16.35" y2="16.35"/>
+                </svg>
+              </button>
+              <button type="button" id="kelasHelpBtn" class="kelas-icon-action" title="Bantuan Ruang Kelas" aria-label="Bantuan Kelas">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9.5"/>
+                  <path d="M9.2 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.6 2.6-2.6 2.6"/>
+                  <circle cx="12" cy="16.8" r="0.8" fill="currentColor"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kolom Pencarian Kelas (Expandable) -->
+          <div id="kelasSearchBarWrap" class="kelas-search-bar hidden">
+            <input type="text" id="kelasSearchInput" placeholder="Cari nama mata kuliah, kode MK, atau nama dosen..." />
+            <button type="button" id="clearKelasSearchBtn" class="kelas-clear-btn">Tutup</button>
+          </div>
+
+          <!-- Tab Akademik dan Personal -->
+          <div class="kelas-tabs-bar" role="tablist">
+            <button type="button" class="kelas-tab-btn active" data-kelas-tab="akademik" role="tab" aria-selected="true">
+              Akademik
+            </button>
+            <button type="button" class="kelas-tab-btn" data-kelas-tab="personal" role="tab" aria-selected="false">
+              Personal
+            </button>
+          </div>
+
+          <!-- Daftar Mata Kuliah Vertikal dengan Garis Pemisah -->
+          <div id="classroomCoursesList" class="kelas-vertical-list"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 4: KALENDER AKADEMIK DINAMIS (MAKS 16 PERTEMUAN & JEDA 1 BULAN)
+           ===================================================== -->
+      <section id="view-kalender" class="view-section">
+        <div class="glass-panel section-card" style="margin-bottom: 16px;">
+          <div class="section-header" style="margin-bottom: 10px;">
+            <div>
+              <h2 class="section-title">Kalender Akademik Semester Aktif</h2>
+              <p class="section-subtitle" id="semesterConfigSummary">Memuat konfigurasi semester dari database...</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="openSemesterConfigBtn" class="glass-pill-btn btn-sm">Konfigurasi Semester (Admin)</button>
+            </div>
+          </div>
+          <div id="semesterMetaBadges" class="account-badges-row" style="justify-content:flex-start;"></div>
+        </div>
+
+        <div class="calendar-layout">
+          <div class="glass-panel section-card calendar-main-card">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title" id="calMonthTitle">Desember 2026</h2>
+                <p class="section-subtitle">Maksimal 16 pertemuan · Jeda libur 1 bulan antar-periode · UTS &amp; UAS</p>
+              </div>
+              <div class="cal-nav-btns">
+                <button type="button" id="calPrevMonth" class="glass-icon-circle" aria-label="Bulan Sebelumnya">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button type="button" id="calTodayBtn" class="glass-pill-btn btn-sm">Hari Ini</button>
+                <button type="button" id="calNextMonth" class="glass-icon-circle" aria-label="Bulan Berikutnya">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="cal-legend-row">
+              <span><i class="dot-legend dot-lecture"></i> Pertemuan Kuliah</span>
+              <span><i class="dot-legend dot-exam"></i> UTS / UAS</span>
+              <span><i class="dot-legend dot-break"></i> Jeda Libur Semester (1 Bulan)</span>
+              <span><i class="dot-legend dot-holiday"></i> Libur Nasional / Kampus</span>
+            </div>
+
+            <div class="cal-weekdays">
+              <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+            </div>
+            <div id="calendarDaysGrid" class="cal-days-grid"></div>
+          </div>
+
+          <div class="glass-panel section-card calendar-detail-card">
+            <div class="section-header">
+              <div>
+                <h3 class="section-title" id="selectedDateHeading">Kamis, 10 Desember 2026</h3>
+                <p class="section-subtitle">Agenda &amp; Status Pertemuan Sesi</p>
+              </div>
+              <button type="button" id="addScheduleSlotBtn" class="glass-pill-btn btn-sm">+ Jadwal Sesi</button>
+            </div>
+            <div id="selectedDateEvents" class="schedule-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 5: OBROLAN
+           ===================================================== -->
+      <section id="view-obrolan" class="view-section">
+        <div class="chat-shell glass-panel">
+          <aside class="chat-sidebar" id="chatSidebar">
+            <div class="chat-sidebar-head">
+              <h2 class="section-title">Obrolan Akademik</h2>
+              <div class="glass-input-wrap search-compact">
+                <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="chatSearchInput" placeholder="Cari dosen, teman, grup..." />
+              </div>
+              <div class="filter-pills-row" id="chatCategoryFilters">
+                <button type="button" class="filter-pill active" data-chat-cat="all">Semua</button>
+                <button type="button" class="filter-pill" data-chat-cat="dosen">Dosen</button>
+                <button type="button" class="filter-pill" data-chat-cat="mahasiswa">Mahasiswa</button>
+                <button type="button" class="filter-pill" data-chat-cat="grup">Grup</button>
+              </div>
+            </div>
+            <div id="chatContactsList" class="chat-contacts-list"></div>
+          </aside>
+
+          <div class="chat-thread" id="chatThread">
+            <div class="chat-thread-header">
+              <div class="chat-peer-info">
+                <div class="chat-peer-avatar" id="chatPeerAvatar">AK</div>
+                <div>
+                  <strong id="chatPeerName">Akrimy, S.Pd., M.Pd.</strong>
+                  <span id="chatPeerStatus" class="peer-status-text">Online · Dosen Pengampu</span>
+                </div>
+              </div>
+              <button type="button" class="glass-pill-btn btn-sm" data-nav-feature="konsultasi">Bimbingan</button>
+            </div>
+            <div id="chatMessagesBox" class="chat-messages-box"></div>
+            <form id="chatSendForm" class="chat-input-bar">
+              <input type="text" id="chatMessageInput" placeholder="Tulis pesan akademik..." autocomplete="off" required />
+              <button type="submit" class="glass-primary-btn send-msg-btn"><span>Kirim</span></button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 6: AKUN
+           ===================================================== -->
+      <section id="view-akun" class="view-section">
+        <div class="account-layout">
+          <div class="glass-panel section-card account-hero-card">
+            <div class="account-avatar-section">
+              <div class="account-avatar-large">
+                <img id="accountLargeAvatar" src="" alt="Avatar" />
+              </div>
+              <label for="avatarUploadInput" class="glass-pill-btn btn-sm upload-avatar-label">
+                <span>Ganti Foto Profil</span>
+              </label>
+              <input type="file" id="avatarUploadInput" accept="image/*" class="hidden" />
+            </div>
+
+            <div class="account-identity-details">
+              <h2 id="accFullName" class="account-name">Raisal Istiqbar</h2>
+              <p id="accRoleLine" class="account-role">Mahasiswa - Teknologi Informasi</p>
+              <div class="account-badges-row">
+                <span class="mono-pill" id="accNimBadge">NIM 260705018</span>
+                <span class="mono-pill" id="accEmailBadge">youngrai@student.knowva.ac.id</span>
+                <span class="mono-pill" id="accSemBadge">Semester 2</span>
+              </div>
+              <p id="accBioText" class="account-bio"></p>
+            </div>
+
+            <div class="account-hero-actions">
+              <button type="button" id="openEditProfileModalBtn" class="glass-primary-btn">Kelola &amp; Edit Profil</button>
+              <button type="button" class="glass-pill-btn" data-nav-feature="ktm">Preview &amp; Cetak KTM</button>
+            </div>
+          </div>
+
+          <div class="glass-panel section-card account-menu-card">
+            <h3 class="section-title">Menu Akun &amp; Konfigurasi</h3>
+            <div class="account-menu-list">
+              <button type="button" class="acc-menu-row" data-acc-panel="kelola-profil">
+                <div class="acc-row-left">
+                  <div><strong>Kelola Profil</strong><span>Ubah nama, foto, NIM/NIDN, program studi &amp; biodata</span></div>
+                </div>
+                <span class="acc-arrow">›</span>
+              </button>
+              <button type="button" class="acc-menu-row" data-acc-panel="kelola-akun">
+                <div class="acc-row-left">
+                  <div><strong>Beralih Peran (Mahasiswa / Dosen)</strong><span>Uji pembuatan QR Code Dosen &amp; Scan QR Mahasiswa</span></div>
+                </div>
+                <span class="acc-arrow">›</span>
+              </button>
+              <button type="button" class="acc-menu-row" data-acc-panel="pengaturan">
+                <div class="acc-row-left">
+                  <div><strong>Pengaturan Sistem &amp; Koneksi API</strong><span>Status database lokal &amp; integrasi OAuth/Backend</span></div>
+                </div>
+                <span class="acc-arrow">›</span>
+              </button>
+              <button type="button" id="accountLogoutBtn" class="acc-menu-row logout-row">
+                <div class="acc-row-left">
+                  <div><strong>Logout</strong><span>Keluar dari sesi aktif</span></div>
+                </div>
+                <span class="acc-arrow">›</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="accountDynamicPanel" class="glass-panel section-card hidden" style="margin-top: 18px;"></div>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         16. NAVIGASI BAWAH (BERANDA, JELAJAH, RUANG KELAS, OBROLAN, AKUN)
+         ========================================================= -->
+    <nav class="ios-liquid-dock" aria-label="Navigasi Bawah">
+      <div class="dock-capsule">
+        <button type="button" class="dock-tab active" data-tab="beranda">
+          <span class="dock-pill-bg"></span>
+          <span class="dock-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 10.5L12 4.5L19 10.5V19.5H5V10.5Z"/>
+            </svg>
+          </span>
+          <span class="dock-label">Beranda</span>
+        </button>
+
+        <button type="button" class="dock-tab" data-tab="jelajah">
+          <span class="dock-pill-bg"></span>
+          <span class="dock-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M4.5 5.2L20.2 12L4.5 18.8L8.2 12L4.5 5.2Z"/>
+            </svg>
+          </span>
+          <span class="dock-label">Jelajah</span>
+        </button>
+
+        <button type="button" class="dock-tab" data-tab="kelas">
+          <span class="dock-pill-bg"></span>
+          <span class="dock-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
+              <polygon points="7.5 6.5 19.5 6.5 16.5 17.5 4.5 17.5"/>
+            </svg>
+          </span>
+          <span class="dock-label">Ruang Kelas</span>
+        </button>
+
+        <button type="button" class="dock-tab" data-tab="obrolan">
+          <span class="dock-pill-bg"></span>
+          <span class="dock-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="4.5" y="4.5" width="15" height="15" rx="1.5"/>
+              <rect x="8.2" y="8.2" width="7.6" height="7.6" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="dock-label">Obrolan</span>
+        </button>
+
+        <button type="button" class="dock-tab" data-tab="akun">
+          <span class="dock-pill-bg"></span>
+          <span class="dock-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="12" r="8.2"/>
+            </svg>
+          </span>
+          <span class="dock-label">Akun</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- UNIVERSAL MODAL OVERLAY -->
+  <div id="glassModalBackdrop" class="glass-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="glass-modal-window glass-panel glass-elevated">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="section-title">Modal</h3>
+        <button type="button" id="closeModalBtn" class="glass-icon-circle" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="glassToast" class="glass-toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
